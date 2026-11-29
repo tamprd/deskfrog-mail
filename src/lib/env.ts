@@ -14,7 +14,12 @@ export const env = {
   get sesConfigurationSet() { return process.env.SES_CONFIGURATION_SET || undefined; },
   get sharedSendingDomain() { return req("SHARED_SENDING_DOMAIN"); },
   // Trimmed: values pasted into dashboards often pick up a stray space or newline.
-  get squareEnv() { return (process.env.SQUARE_ENV ?? "").trim().toLowerCase() === "production" ? "production" : "sandbox"; },
+  // Sandbox application IDs start with "sandbox-", so the app ID decides; SQUARE_ENV only matters if there's no app ID.
+  get squareEnv() {
+    const appId = (process.env.NEXT_PUBLIC_SQUARE_APPLICATION_ID ?? "").trim();
+    if (appId) return appId.startsWith("sandbox-") ? "sandbox" : "production";
+    return (process.env.SQUARE_ENV ?? "").trim().toLowerCase() === "production" ? "production" : "sandbox";
+  },
   get squareAccessToken() { return req("SQUARE_ACCESS_TOKEN").trim(); },
   get squareApplicationId() { return (process.env.NEXT_PUBLIC_SQUARE_APPLICATION_ID ?? "").trim(); },
   get squareLocationId() { return req("SQUARE_LOCATION_ID").trim(); },
