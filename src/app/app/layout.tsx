@@ -3,6 +3,7 @@ import { requireSession } from "@/lib/session";
 import { Logo } from "@/components/frog";
 import { Nav } from "./nav";
 import { signOut } from "./actions";
+import { isSuperAdmin } from "@/lib/superadmin";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const { workspace, user } = await requireSession();
@@ -15,6 +16,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <p className="font-semibold text-forest truncate">{workspace.name}</p>
           <p className="text-muted truncate">{user.email}</p>
           <p className="mt-1"><span className="pill bg-white text-forest border border-frog-200">{workspace.plan.name} plan</span></p>
+          {isSuperAdmin(user.email) && <Link href="/admin" className="mt-2 block font-semibold text-frog-700 hover:underline">Admin →</Link>}
           <form action={signOut}><button className="mt-2 text-muted hover:text-ink underline">Sign out</button></form>
         </div>
       </aside>
